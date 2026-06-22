@@ -1,0 +1,12 @@
+local-data/
+*.env
+.env
+node_modules/
+__pycache__/
+*.pyc
+*.mp4
+*.mp3
+*.wav
+*.webm
+*.srt
+*.vtt

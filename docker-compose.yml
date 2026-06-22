@@ -1,0 +1,11 @@
+services:
+  pandavoffice:
+    build: .
+    container_name: pandavoffice
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    env_file:
+      - .env
+    volumes:
+      - ./local-data:/app/local-data

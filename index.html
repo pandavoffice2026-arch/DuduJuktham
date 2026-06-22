@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PanDavOffice - Wolf~King Killo Sahav</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">🎬</div>
+          <div>
+            <strong>PanDavOffice</strong>
+            <span>Wolf~King Killo Sahav</span>
+          </div>
+        </div>
+        <div class="notice">AI Subtitle, Translate, Voice and Video Dubbing Tool</div>
+        <button class="user-pill" type="button">Wolf~King</button>
+      </header>
+
+      <nav class="nav">
+        <button class="nav-item active" type="button">Home</button>
+        <button class="nav-item" id="saveProject" type="button">Save Project</button>
+        <label class="nav-item file-label">
+          Load Project
+          <input id="loadProjectFile" type="file" accept="application/json" />
+        </label>
+      </nav>
+
+      <div class="backend-warning hidden" id="backendWarning">
+        This app must be opened with <strong>START_HERE</strong> so the local backend can run. Do not open index.html directly.
+      </div>
+
+      <main class="main-grid">
+        <section class="work-area">
+          <div class="tool-strip simple-flow">
+            <label class="tool-btn primary">
+              Add Video
+              <input id="videoInput" type="file" accept="video/*" />
+            </label>
+            <button class="tool-btn step-btn" id="subtitleFullBtn" type="button">1 Subtitle Full Video</button>
+            <select class="tool-select" id="language" title="Translate Target">
+              <option value="zh-CN" selected>Translate to Chinese</option>
+              <option value="km-KH">Translate to Khmer</option>
+              <option value="en-US">Translate to English</option>
+              <option value="th-TH">Translate to Thai</option>
+              <option value="ja-JP">Translate to Japanese</option>
+            </select>
+            <button class="tool-btn step-btn" id="translateFullBtn" type="button">2 Translate Full Subtitle</button>
+            <button class="tool-btn step-btn" id="ttsFullBtn" type="button">3 Generate TTS Full</button>
+            <button class="tool-btn step-btn" id="exportFinalBtn" type="button">4 Export Final Video</button>
+            <button class="tool-btn auto-btn" id="smoothModeBtn" type="button">Free Smooth Mode</button>
+            <button class="tool-btn auto-btn" id="autoFullBtn" type="button">Auto Full AI: Subtitle - Translate - TTS - Timeline</button>
+            <button class="settings-fab" id="settingsBtn" type="button" title="Settings">⚙</button>
+
+            <button class="tool-btn advanced-tool" id="extractAudioBtn" type="button">Extract Audio</button>
+            <button class="tool-btn advanced-tool" id="micTranscribe" type="button">Mic Local</button>
+            <button class="tool-btn advanced-tool" id="apiTranscribe" type="button">Whisper Local</button>
+            <button class="tool-btn advanced-tool" id="whisperNextBtn" type="button">Whisper Next</button>
+            <button class="tool-btn purple advanced-tool" id="translateBtn" type="button">Translate</button>
+            <button class="tool-btn advanced-tool" id="assignVoiceBtn" type="button">Assign Voice</button>
+            <button class="tool-btn advanced-tool" id="ttsBtn" type="button">Generate TTS</button>
+            <button class="tool-btn advanced-tool" id="watermarkBtn" type="button">Export Video</button>
+          </div>
+
+          <div class="content-row">
+            <section class="table-panel">
+              <div class="panel-title">
+                <div>
+                  <strong>Subtitle / Transcript Table</strong>
+                  <span id="statusText">Add video, then click Whisper Local to create subtitles automatically.</span>
+                </div>
+                <div class="mini-actions">
+                  <button id="addRowBtn" type="button">+ Row</button>
+                  <label>
+                    Import SRT
+                    <input id="srtInput" type="file" accept=".srt,.vtt,.txt" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Start</th>
+                      <th>End</th>
+                      <th>Speaker</th>
+                      <th>Original</th>
+                      <th>Translated</th>
+                      <th>Voice</th>
+                      <th>Delete</th>
+                    </tr>
+                  </thead>
+                  <tbody id="subtitleRows"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <aside class="preview-panel">
+              <div class="video-frame">
+                <video id="videoPreview" controls></video>
+                <div class="video-empty" id="videoEmpty">Add video to preview</div>
+              </div>
+              <div class="preview-meta">
+                <strong id="videoName">No video selected</strong>
+                <span id="videoMeta">00:00 duration</span>
+              </div>
+            </aside>
+          </div>
+
+          <section class="timeline-panel">
+            <div class="timeline-head">
+              <span>Timeline</span>
+              <small id="timelineInfo">0 AI voice clips</small>
+            </div>
+            <div class="timeline-scale" id="timelineScale"></div>
+            <div class="timeline-track" id="timelineTrack"></div>
+          </section>
+
+          <section class="export-panel">
+            <div class="export-actions">
+              <button class="export-btn" id="exportSrt" type="button">Export SRT</button>
+              <button class="export-btn" id="exportTxt" type="button">Export TXT</button>
+              <button class="export-btn" id="exportVtt" type="button">Export VTT</button>
+              <button class="export-btn voice-export" id="exportVoice" type="button">Export Voice</button>
+              <a class="download-btn hidden" id="downloadVideo" download>Download Video</a>
+              <a class="download-btn voice-download hidden" id="downloadVoice" download>Download Voice</a>
+            </div>
+            <div class="progress"><span id="progressBar"></span></div>
+            <span id="progressText">0%</span>
+          </section>
+        </section>
+
+        <aside class="side-panel closed" id="settingsPanel">
+          <div class="side-head">
+            <strong>Settings</strong>
+            <button id="closeSettings" type="button">×</button>
+          </div>
+          <label>
+            Subtitle Engine
+            <select id="subtitleEngine">
+              <option value="deepgram" selected>Deepgram Cloud - clearer</option>
+              <option value="local">Local Whisper - free backup</option>
+            </select>
+          </label>
+          <label>
+            Speed Mode
+            <select id="speedMode">
+              <option value="draft" selected>Fast Draft - fastest</option>
+              <option value="normal">Normal - better text</option>
+            </select>
+          </label>
+          <label>
+            Whisper Model
+            <select id="whisperModel">
+              <option value="tiny">tiny - fastest</option>
+              <option value="base">base - better</option>
+              <option value="small">small - slower</option>
+            </select>
+          </label>
+          <label>
+            Transcribe Language
+            <select id="transcribeLanguage">
+              <option value="auto">Auto detect</option>
+              <option value="km">Khmer</option>
+              <option value="en">English</option>
+              <option value="th">Thai</option>
+              <option value="zh" selected>Chinese</option>
+              <option value="ja">Japanese</option>
+            </select>
+          </label>
+          <label>
+            Transcribe Length
+            <select id="transcribeLength">
+              <option value="60">Only 1 minute - fastest</option>
+              <option value="180">First 3 minutes</option>
+              <option value="300">First 5 minutes</option>
+              <option value="600">First 10 minutes</option>
+              <option value="1800">First 30 minutes</option>
+              <option value="3600">First 60 minutes</option>
+              <option value="0" selected>Full video (slow)</option>
+            </select>
+          </label>
+          <label>
+            Translate Engine
+            <select id="translateEngine">
+              <option value="google" selected>Google Translate - free fallback</option>
+            </select>
+          </label>
+          <label>
+            Start From
+            <input id="transcribeStart" type="text" value="0:00" placeholder="0:00 or 12:30" />
+          </label>
+          <label>
+            Export Length
+            <select id="exportLength">
+              <option value="600">10 minutes - safest</option>
+              <option value="1200">20 minutes</option>
+              <option value="1800" selected>30 minutes</option>
+              <option value="2400">40 minutes</option>
+              <option value="0">Full video - slow/risky</option>
+            </select>
+          </label>
+          <div class="local-box">
+            <strong>Deepgram Subtitle Mode</strong>
+            <span>Deepgram makes subtitles. TTS voice is generated inside this app.</span>
+          </div>
+          <div class="local-box">
+            <strong>API Key Status</strong>
+            <span id="apiKeyStatus">Deepgram key status will show here.</span>
+          </div>
+          <label>
+            Default Voice
+            <select id="defaultVoice">
+              <option value="km-KH-Piseth">DUDU</option>
+              <option value="km-KH-Sreymom">JJ-DUDU</option>
+              <option>en-US-Jenny</option>
+              <option>en-US-Guy</option>
+              <option>ja-JP-Nanami</option>
+              <option>ja-JP-Keita</option>
+            </select>
+          </label>
+          <label>
+            Voice Mode
+            <select id="voiceMode">
+              <option value="selected" selected>Use selected voice for all</option>
+              <option value="speaker">Auto male/female by speaker</option>
+            </select>
+          </label>
+          <p class="hint">
+            Version នេះប្រើ local backend មិនមែន API ខាងក្រៅទេ: FFmpeg សម្រាប់ extract/export, faster-whisper សម្រាប់ transcribe, និង Edge TTS សម្រាប់ generate voice។ ត្រូវបើកតាម .bat។
+          </p>
+        </aside>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

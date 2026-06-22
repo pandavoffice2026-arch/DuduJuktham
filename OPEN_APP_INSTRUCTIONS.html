@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="utf-8" />
+    <title>Open Vocal Studio Web</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #101126;
+        color: #eef2ff;
+        font-family: "Segoe UI", "Noto Sans Khmer", Arial, sans-serif;
+      }
+      main {
+        width: min(720px, calc(100% - 32px));
+        padding: 28px;
+        border: 1px solid #2a3154;
+        border-radius: 10px;
+        background: #151832;
+      }
+      h1 { margin-top: 0; }
+      code {
+        display: block;
+        padding: 14px;
+        border-radius: 8px;
+        background: #0c1022;
+        color: #79d0ff;
+        white-space: pre-wrap;
+      }
+      p { line-height: 1.7; color: #b8c2ea; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>របៀបបើក Vocal Studio Web</h1>
+      <p>កុំបើក file .bat ក្នុង VS Code។ ត្រូវ Run វា។</p>
+      <p>វិធីងាយ៖ ចុច right-click លើ file <strong>START HERE - Vocal Studio Web.bat</strong> ហើយជ្រើស <strong>Open</strong> ឬ <strong>Run</strong>។</p>
+      <p>បើនៅតែមិនដើរ បើក PowerShell នៅ folder នេះ ហើយ run:</p>
+      <code>powershell -ExecutionPolicy Bypass -File ".\START_HERE.ps1"</code>
+      <p>បន្ទាប់មក browser នឹងបើក <strong>http://localhost:8787</strong>។</p>
+    </main>
+  </body>
+</html>
